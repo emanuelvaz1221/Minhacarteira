@@ -66,12 +66,7 @@
     .lock-subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 24px; text-align: center; min-height: 20px; }
     .lock-subtitle.error { color: var(--red); font-weight: 600; }
 
-    .pin-dots {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 32px;
-    }
-
+    .pin-dots { display: flex; gap: 16px; margin-bottom: 32px; }
     .pin-dot {
       width: 16px;
       height: 16px;
@@ -113,19 +108,9 @@
       justify-content: center;
       transition: background-color 0.1s ease, transform 0.1s ease;
     }
-    .key-btn:active {
-      background: var(--surface-light);
-      transform: scale(0.94);
-    }
-    .key-btn.empty {
-      background: transparent;
-      pointer-events: none;
-    }
-    .key-btn.backspace {
-      background: transparent;
-      font-size: 1.4rem;
-      color: var(--text-muted);
-    }
+    .key-btn:active { background: var(--surface-light); transform: scale(0.94); }
+    .key-btn.empty { background: transparent; pointer-events: none; }
+    .key-btn.backspace { background: transparent; font-size: 1.4rem; color: var(--text-muted); }
 
     .lock-skip {
       margin-top: 26px;
@@ -197,7 +182,7 @@
       margin-bottom: 14px;
     }
 
-    .card-header { display: flex; justify-content: space-between; align-items: center; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .card h3 { font-size: 1rem; font-weight: 600; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -230,8 +215,9 @@
       background: var(--surface-light);
       padding: 4px 10px;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .stat-box {
@@ -253,6 +239,115 @@
     .cat-row:last-child { margin-bottom: 0; }
     .cat-info { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; }
 
+    /* Gráfico Anual na aba Movimentos */
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .legend-items { display: flex; gap: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+
+    .year-chart {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 3px;
+      margin-top: 14px;
+      padding-bottom: 4px;
+    }
+
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 1px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+    }
+    .chart-col.selected {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .bar-track-v {
+      height: 105px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .bar-fill-wrap {
+      width: 13px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 5px 5px 2px 2px;
+      overflow: hidden;
+      transition: height 0.3s ease;
+    }
+
+    .bar-seg.variable { background: var(--amber); }
+    .bar-seg.fixed { background: var(--primary); }
+
+    .chart-col-label {
+      margin-top: 6px;
+      font-size: 0.63rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .chart-col.selected .chart-col-label {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .chart-col.peak .chart-col-label {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .chart-month-detail {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .detail-types {
+      display: flex;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-chip {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+    }
+    .cat-chip strong { color: var(--text); margin-left: 3px; }
+
+    /* Movimentos & Filtros */
     .filter-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; }
     .pill {
       background: var(--surface);
@@ -579,8 +674,27 @@
       </div>
     </section>
 
-    <!-- MOVIMENTOS -->
+    <!-- MOVIMENTOS + GRÁFICO MENSAL -->
     <section id="view-movements" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 id="chart-year-title">Gastos de 2026</h3>
+          <span id="chart-peak-badge" class="badge">Sem gastos</span>
+        </div>
+
+        <div class="chart-legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="dot fixed"></span> Fixas</span>
+            <span class="legend-item"><span class="dot variable"></span> Variáveis</span>
+          </div>
+          <span>Toca num mês</span>
+        </div>
+
+        <div id="year-chart" class="year-chart"></div>
+
+        <div id="chart-month-detail" class="chart-month-detail"></div>
+      </div>
+
       <div class="filter-pills">
         <button class="pill active" data-filter="all">Todos</button>
         <button class="pill" data-filter="fixed">Fixas</button>
@@ -628,7 +742,6 @@
         </button>
       </div>
 
-      <!-- Segurança / Código PIN -->
       <div class="card">
         <div class="card-header">
           <h3>Código de Acesso (PIN)</h3>
@@ -717,6 +830,7 @@
       'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
       'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
     ];
+    const MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
     let state = loadState();
     let now = new Date();
@@ -727,8 +841,7 @@
     let formNature = 'variable';
     let editingTxId = null;
 
-    // Estado do Ecrã de Bloqueio PIN
-    let lockMode = 'unlock'; // 'unlock' | 'setup-1' | 'setup-2' | 'verify-disable'
+    let lockMode = 'unlock';
     let enteredPin = '';
     let tempSetupPin = '';
     let isCheckingPin = false;
@@ -750,8 +863,7 @@
     }
 
     function updatePinDots() {
-      const dots = document.querySelectorAll('#pin-dots .pin-dot');
-      dots.forEach((dot, idx) => {
+      document.querySelectorAll('#pin-dots .pin-dot').forEach((dot, idx) => {
         dot.classList.toggle('filled', idx < enteredPin.length);
       });
     }
@@ -793,7 +905,7 @@
       const dots = document.getElementById('pin-dots');
       const sub = document.getElementById('lock-subtitle');
       dots.classList.remove('shake');
-      void dots.offsetWidth; // força reinício da animação
+      void dots.offsetWidth;
       dots.classList.add('shake');
       sub.textContent = msg;
       sub.classList.add('error');
@@ -877,9 +989,7 @@
     });
 
     document.getElementById('lock-cancel-btn').addEventListener('click', () => {
-      if (!hasPin()) {
-        localStorage.setItem(PIN_PROMPT_SKIPPED_KEY, '1');
-      }
+      if (!hasPin()) localStorage.setItem(PIN_PROMPT_SKIPPED_KEY, '1');
       document.getElementById('lock-screen').classList.add('hidden');
       enteredPin = '';
     });
@@ -888,7 +998,6 @@
       if (hasPin()) openLockScreen('unlock');
     });
 
-    // Bloqueia automaticamente se o utilizador sair da app por mais de 1 minuto
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         lastHiddenTime = Date.now();
@@ -943,6 +1052,7 @@
     function renderAll() {
       document.getElementById('current-month-label').textContent = `${MONTHS_PT[selectedMonth]} ${selectedYear}`;
       renderDashboard();
+      renderYearlyChart();
       renderMovements();
       renderSettings();
     }
@@ -1013,6 +1123,106 @@
       }
     }
 
+    // --- GRÁFICO ANUAL + TIPOS DE DESPESA POR MÊS ---
+    function renderYearlyChart() {
+      document.getElementById('chart-year-title').textContent = `Gastos de ${selectedYear}`;
+
+      const monthlyData = Array.from({ length: 12 }, () => ({
+        fixed: 0,
+        variable: 0,
+        total: 0,
+        categories: {}
+      }));
+
+      const yearPrefix = `${selectedYear}-`;
+      state.transactions.forEach(tx => {
+        if (tx.type === 'expense' && tx.date.startsWith(yearPrefix)) {
+          const mIdx = parseInt(tx.date.slice(5, 7), 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) {
+            if (tx.nature === 'fixed') monthlyData[mIdx].fixed += tx.amount;
+            else monthlyData[mIdx].variable += tx.amount;
+            monthlyData[mIdx].total += tx.amount;
+            monthlyData[mIdx].categories[tx.category] = (monthlyData[mIdx].categories[tx.category] || 0) + tx.amount;
+          }
+        }
+      });
+
+      let maxTotal = 0;
+      let peakMonthIdx = -1;
+      monthlyData.forEach((d, idx) => {
+        if (d.total > maxTotal) {
+          maxTotal = d.total;
+          peakMonthIdx = idx;
+        }
+      });
+
+      const peakBadge = document.getElementById('chart-peak-badge');
+      if (maxTotal > 0 && peakMonthIdx !== -1) {
+        peakBadge.textContent = `Maior: ${MONTHS_SHORT[peakMonthIdx]} (${formatEuro(maxTotal)})`;
+        peakBadge.style.color = 'var(--amber)';
+      } else {
+        peakBadge.textContent = 'Sem gastos';
+        peakBadge.style.color = 'var(--text-muted)';
+      }
+
+      const chartEl = document.getElementById('year-chart');
+      chartEl.innerHTML = monthlyData.map((d, idx) => {
+        const totalPct = maxTotal > 0 && d.total > 0 ? Math.max((d.total / maxTotal) * 100, 4) : 0;
+        const fixPct = d.total > 0 ? (d.fixed / d.total) * 100 : 0;
+        const varPct = d.total > 0 ? (d.variable / d.total) * 100 : 0;
+
+        const classes = ['chart-col'];
+        if (idx === selectedMonth) classes.push('selected');
+        if (maxTotal > 0 && idx === peakMonthIdx) classes.push('peak');
+
+        return `
+          <button type="button" class="${classes.join(' ')}" onclick="selectChartMonth(${idx})" aria-label="${MONTHS_PT[idx]}">
+            <div class="bar-track-v">
+              <div class="bar-fill-wrap" style="height: ${totalPct}%">
+                <div class="bar-seg variable" style="height: ${varPct}%"></div>
+                <div class="bar-seg fixed" style="height: ${fixPct}%"></div>
+              </div>
+            </div>
+            <span class="chart-col-label">${MONTHS_SHORT[idx]}</span>
+          </button>`;
+      }).join('');
+
+      // Detalhe dos tipos de despesa do mês selecionado
+      const sel = monthlyData[selectedMonth];
+      const detailEl = document.getElementById('chart-month-detail');
+      const catEntries = Object.entries(sel.categories).sort((a, b) => b[1] - a[1]);
+
+      if (sel.total === 0) {
+        detailEl.innerHTML = `
+          <div class="detail-header">
+            <strong>${MONTHS_PT[selectedMonth]} ${selectedYear}</strong>
+            <span class="subtext">0,00 €</span>
+          </div>
+          <p class="subtext">Sem despesas registadas neste mês.</p>`;
+      } else {
+        const chipsHtml = catEntries.map(([cat, val]) => {
+          const p = Math.round((val / sel.total) * 100);
+          return `<span class="cat-chip">${escapeHtml(cat)} (${p}%)<strong>${formatEuro(val)}</strong></span>`;
+        }).join('');
+
+        detailEl.innerHTML = `
+          <div class="detail-header">
+            <strong>${MONTHS_PT[selectedMonth]} ${selectedYear}</strong>
+            <strong>${formatEuro(sel.total)}</strong>
+          </div>
+          <div class="detail-types">
+            <span>Fixas: <strong style="color: #60a5fa">${formatEuro(sel.fixed)}</strong></span>
+            <span>Variáveis: <strong style="color: #fbbf24">${formatEuro(sel.variable)}</strong></span>
+          </div>
+          <div class="cat-chips">${chipsHtml}</div>`;
+      }
+    }
+
+    window.selectChartMonth = function(monthIdx) {
+      selectedMonth = monthIdx;
+      renderAll();
+    };
+
     function renderMovements() {
       const monthKey = getSelectedMonthKey();
       let txs = state.transactions
@@ -1025,7 +1235,7 @@
 
       const container = document.getElementById('movements-list');
       if (txs.length === 0) {
-        container.innerHTML = '<p class="empty-msg">Nenhum movimento encontrado.</p>';
+        container.innerHTML = '<p class="empty-msg">Nenhum movimento encontrado neste mês.</p>';
         return;
       }
 
@@ -1059,7 +1269,6 @@
     function renderSettings() {
       document.getElementById('input-budget').value = state.budget;
 
-      // Atualiza estado visual do PIN
       const pinActive = hasPin();
       document.getElementById('lock-now-btn').classList.toggle('hidden', !pinActive);
       const badge = document.getElementById('pin-status-badge');
@@ -1330,7 +1539,6 @@
       reader.readAsText(file);
     });
 
-    // Arranque inicial + verificação do PIN
     renderAll();
     if (hasPin()) {
       openLockScreen('unlock');
@@ -1339,4 +1547,4 @@
     }
   </script>
 </body>
-  </html>
+</html>
