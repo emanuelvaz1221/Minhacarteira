@@ -27,6 +27,7 @@
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     body {
@@ -36,6 +37,108 @@
       min-height: 100vh;
     }
 
+    /* Ecrã de Bloqueio (PIN) */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(59, 130, 246, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 14px;
+    }
+
+    .lock-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; text-align: center; }
+    .lock-subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 24px; text-align: center; min-height: 20px; }
+    .lock-subtitle.error { color: var(--red); font-weight: 600; }
+
+    .pin-dots {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--surface-light);
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .pin-dots.shake { animation: shake 0.35s ease; }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      gap: 16px 22px;
+    }
+
+    .key-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.55rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.1s ease, transform 0.1s ease;
+    }
+    .key-btn:active {
+      background: var(--surface-light);
+      transform: scale(0.94);
+    }
+    .key-btn.empty {
+      background: transparent;
+      pointer-events: none;
+    }
+    .key-btn.backspace {
+      background: transparent;
+      font-size: 1.4rem;
+      color: var(--text-muted);
+    }
+
+    .lock-skip {
+      margin-top: 26px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 8px 14px;
+    }
+
+    /* Cabeçalho */
     .top-bar {
       position: sticky;
       top: 0;
@@ -47,18 +150,30 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 8px;
     }
 
+    .brand-group { display: flex; align-items: center; gap: 8px; }
     .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.3px; }
+
+    .lock-now-btn {
+      background: var(--surface);
+      border: none;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
 
     .month-selector {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: var(--surface);
       padding: 6px 10px;
       border-radius: 20px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
     }
 
@@ -159,24 +274,35 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
-    .tx-left { display: flex; flex-direction: column; gap: 4px; }
-    .tx-title { font-weight: 600; font-size: 0.95rem; }
-    .tx-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; gap: 6px; align-items: center; }
+    .tx-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .tx-title { font-weight: 600; font-size: 0.95rem; word-break: break-word; }
+    .tx-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .tag { padding: 2px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; }
     .tag.fixed { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
     .tag.variable { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .tag.income { background: rgba(16, 185, 129, 0.2); color: #34d399; }
 
-    .tx-right { display: flex; align-items: center; gap: 10px; }
-    .tx-amount { font-weight: 700; font-size: 1rem; }
+    .tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tx-amount { font-weight: 700; font-size: 0.98rem; margin-right: 2px; }
+
+    .edit-btn {
+      background: rgba(59, 130, 246, 0.16);
+      border: none;
+      color: #60a5fa;
+      font-size: 0.95rem;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
 
     .del-btn {
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       padding: 4px 6px;
       cursor: pointer;
     }
@@ -195,7 +321,7 @@
     .input-row { display: flex; gap: 10px; }
     .stack-form { display: flex; flex-direction: column; gap: 12px; }
 
-    .btn-primary, .btn-secondary {
+    .btn-primary, .btn-secondary, .btn-danger {
       border: none;
       border-radius: 10px;
       padding: 12px 16px;
@@ -206,6 +332,7 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: var(--surface-light); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #f87171; }
     .full-width { width: 100%; }
     .file-btn { display: inline-block; }
 
@@ -345,15 +472,49 @@
       border-radius: 20px;
       font-size: 0.9rem;
       font-weight: 600;
-      z-index: 100;
+      z-index: 250;
       box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
   </style>
 </head>
 <body>
 
+  <!-- ECRÃ DE BLOQUEIO POR CÓDIGO PIN -->
+  <div id="lock-screen" class="lock-screen hidden">
+    <div class="lock-icon">🔒</div>
+    <div id="lock-title" class="lock-title">MinhaCarteira</div>
+    <div id="lock-subtitle" class="lock-subtitle">Introduz o teu código de acesso</div>
+
+    <div id="pin-dots" class="pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+
+    <div class="keypad">
+      <button type="button" class="key-btn" data-key="1">1</button>
+      <button type="button" class="key-btn" data-key="2">2</button>
+      <button type="button" class="key-btn" data-key="3">3</button>
+      <button type="button" class="key-btn" data-key="4">4</button>
+      <button type="button" class="key-btn" data-key="5">5</button>
+      <button type="button" class="key-btn" data-key="6">6</button>
+      <button type="button" class="key-btn" data-key="7">7</button>
+      <button type="button" class="key-btn" data-key="8">8</button>
+      <button type="button" class="key-btn" data-key="9">9</button>
+      <button type="button" class="key-btn empty" tabindex="-1"></button>
+      <button type="button" class="key-btn" data-key="0">0</button>
+      <button type="button" class="key-btn backspace" id="pin-backspace" aria-label="Apagar">⌫</button>
+    </div>
+
+    <button type="button" id="lock-cancel-btn" class="lock-skip hidden">Cancelar</button>
+  </div>
+
   <header class="top-bar">
-    <div class="brand">MinhaCarteira</div>
+    <div class="brand-group">
+      <div class="brand">MinhaCarteira</div>
+      <button id="lock-now-btn" class="lock-now-btn hidden" title="Bloquear aplicação">🔒</button>
+    </div>
     <div class="month-selector">
       <button id="prev-month" aria-label="Mês anterior">‹</button>
       <span id="current-month-label">Dezembro 2026</span>
@@ -467,6 +628,16 @@
         </button>
       </div>
 
+      <!-- Segurança / Código PIN -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Código de Acesso (PIN)</h3>
+          <span id="pin-status-badge" class="badge">Desativado</span>
+        </div>
+        <p class="subtext mt-xs">Protege os teus dados com um código numérico de 4 dígitos ao abrir a app.</p>
+        <div id="pin-settings-actions" class="mt-sm"></div>
+      </div>
+
       <div class="card">
         <h3>Cópia de Segurança</h3>
         <p class="subtext mt-xs">Os dados ficam guardados no teu telemóvel. Faz backup regularmente.</p>
@@ -489,10 +660,11 @@
     <button class="nav-btn" data-target="view-settings"><span>Orçamento & Fixas</span></button>
   </nav>
 
+  <!-- Modal para Criar ou Editar Movimento -->
   <div id="modal-transaction" class="modal hidden">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Novo Movimento</h3>
+        <h3 id="modal-title">Novo Movimento</h3>
         <button id="close-modal" class="close-btn">&times;</button>
       </div>
       <form id="transaction-form" class="stack-form">
@@ -512,7 +684,7 @@
         </label>
 
         <label>
-          <span>Descrição</span>
+          <span>Descrição / Nome</span>
           <input type="text" id="tx-desc" placeholder="Ex: Supermercado, Café, Salário..." required>
         </label>
 
@@ -527,7 +699,7 @@
           </label>
         </div>
 
-        <button type="submit" class="btn-primary full-width mt-sm">Guardar Movimento</button>
+        <button type="submit" id="tx-submit-btn" class="btn-primary full-width mt-sm">Guardar Movimento</button>
       </form>
     </div>
   </div>
@@ -536,6 +708,9 @@
 
   <script>
     const STORAGE_KEY = 'minha_carteira_v1';
+    const PIN_KEY = 'minha_carteira_pin_hash';
+    const PIN_PROMPT_SKIPPED_KEY = 'minha_carteira_pin_skipped';
+
     const EXPENSE_CATEGORIES = ['Alimentação', 'Casa', 'Transportes', 'Lazer', 'Subscrições', 'Saúde', 'Outros'];
     const INCOME_CATEGORIES = ['Salário', 'Freelance', 'Reembolso', 'Outros'];
     const MONTHS_PT = [
@@ -550,6 +725,182 @@
     let activeFilter = 'all';
     let formType = 'expense';
     let formNature = 'variable';
+    let editingTxId = null;
+
+    // Estado do Ecrã de Bloqueio PIN
+    let lockMode = 'unlock'; // 'unlock' | 'setup-1' | 'setup-2' | 'verify-disable'
+    let enteredPin = '';
+    let tempSetupPin = '';
+    let isCheckingPin = false;
+    let lastHiddenTime = null;
+
+    // --- LÓGICA DO CÓDIGO PIN ---
+
+    async function hashPin(pin) {
+      if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode('mc_salt_' + pin);
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa('mc_salt_' + pin);
+    }
+
+    function hasPin() {
+      return Boolean(localStorage.getItem(PIN_KEY));
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < enteredPin.length);
+      });
+    }
+
+    function openLockScreen(mode) {
+      lockMode = mode;
+      enteredPin = '';
+      tempSetupPin = '';
+      isCheckingPin = false;
+      updatePinDots();
+
+      const screen = document.getElementById('lock-screen');
+      const title = document.getElementById('lock-title');
+      const sub = document.getElementById('lock-subtitle');
+      const cancelBtn = document.getElementById('lock-cancel-btn');
+
+      sub.classList.remove('error');
+
+      if (mode === 'unlock') {
+        title.textContent = 'MinhaCarteira';
+        sub.textContent = 'Introduz o teu código de acesso';
+        cancelBtn.classList.add('hidden');
+      } else if (mode === 'setup-1') {
+        title.textContent = 'Criar Código de Acesso';
+        sub.textContent = 'Escolhe um código numérico de 4 dígitos';
+        cancelBtn.textContent = hasPin() ? 'Cancelar' : 'Configurar mais tarde';
+        cancelBtn.classList.remove('hidden');
+      } else if (mode === 'verify-disable') {
+        title.textContent = 'Desativar Código';
+        sub.textContent = 'Introduz o código atual para desativar';
+        cancelBtn.textContent = 'Cancelar';
+        cancelBtn.classList.remove('hidden');
+      }
+
+      screen.classList.remove('hidden');
+    }
+
+    function triggerPinError(msg) {
+      const dots = document.getElementById('pin-dots');
+      const sub = document.getElementById('lock-subtitle');
+      dots.classList.remove('shake');
+      void dots.offsetWidth; // força reinício da animação
+      dots.classList.add('shake');
+      sub.textContent = msg;
+      sub.classList.add('error');
+      isCheckingPin = true;
+      setTimeout(() => {
+        enteredPin = '';
+        updatePinDots();
+        isCheckingPin = false;
+      }, 420);
+    }
+
+    async function handleCompletePin() {
+      isCheckingPin = true;
+
+      if (lockMode === 'unlock') {
+        const storedHash = localStorage.getItem(PIN_KEY);
+        const inputHash = await hashPin(enteredPin);
+        if (inputHash === storedHash) {
+          document.getElementById('lock-screen').classList.add('hidden');
+          enteredPin = '';
+          isCheckingPin = false;
+        } else {
+          triggerPinError('Código incorreto. Tenta novamente.');
+        }
+      } else if (lockMode === 'setup-1') {
+        tempSetupPin = enteredPin;
+        lockMode = 'setup-2';
+        enteredPin = '';
+        updatePinDots();
+        const sub = document.getElementById('lock-subtitle');
+        sub.classList.remove('error');
+        sub.textContent = 'Repete o código para confirmar';
+        isCheckingPin = false;
+      } else if (lockMode === 'setup-2') {
+        if (enteredPin === tempSetupPin) {
+          const newHash = await hashPin(enteredPin);
+          localStorage.setItem(PIN_KEY, newHash);
+          localStorage.removeItem(PIN_PROMPT_SKIPPED_KEY);
+          document.getElementById('lock-screen').classList.add('hidden');
+          renderSettings();
+          showToast('Código de acesso ativado!');
+          enteredPin = '';
+          isCheckingPin = false;
+        } else {
+          lockMode = 'setup-1';
+          tempSetupPin = '';
+          triggerPinError('Os códigos não coincidem. Escolhe novamente.');
+        }
+      } else if (lockMode === 'verify-disable') {
+        const storedHash = localStorage.getItem(PIN_KEY);
+        const inputHash = await hashPin(enteredPin);
+        if (inputHash === storedHash) {
+          localStorage.removeItem(PIN_KEY);
+          localStorage.setItem(PIN_PROMPT_SKIPPED_KEY, '1');
+          document.getElementById('lock-screen').classList.add('hidden');
+          renderSettings();
+          showToast('Código de acesso desativado');
+          enteredPin = '';
+          isCheckingPin = false;
+        } else {
+          triggerPinError('Código incorreto.');
+        }
+      }
+    }
+
+    document.querySelectorAll('.key-btn[data-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isCheckingPin || enteredPin.length >= 4) return;
+        enteredPin += btn.dataset.key;
+        updatePinDots();
+        if (enteredPin.length === 4) {
+          setTimeout(handleCompletePin, 120);
+        }
+      });
+    });
+
+    document.getElementById('pin-backspace').addEventListener('click', () => {
+      if (isCheckingPin || enteredPin.length === 0) return;
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+    });
+
+    document.getElementById('lock-cancel-btn').addEventListener('click', () => {
+      if (!hasPin()) {
+        localStorage.setItem(PIN_PROMPT_SKIPPED_KEY, '1');
+      }
+      document.getElementById('lock-screen').classList.add('hidden');
+      enteredPin = '';
+    });
+
+    document.getElementById('lock-now-btn').addEventListener('click', () => {
+      if (hasPin()) openLockScreen('unlock');
+    });
+
+    // Bloqueia automaticamente se o utilizador sair da app por mais de 1 minuto
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        lastHiddenTime = Date.now();
+      } else if (document.visibilityState === 'visible') {
+        if (hasPin() && lastHiddenTime && (Date.now() - lastHiddenTime > 60000)) {
+          openLockScreen('unlock');
+        }
+        lastHiddenTime = null;
+      }
+    });
+
+    // --- DADOS DA APLICAÇÃO ---
 
     function loadState() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -698,6 +1049,7 @@
             </div>
             <div class="tx-right">
               <span class="tx-amount ${amtClass}">${sign}${formatEuro(tx.amount)}</span>
+              <button class="edit-btn" onclick="openEditModal('${tx.id}')" aria-label="Editar">✎</button>
               <button class="del-btn" onclick="deleteTransaction('${tx.id}')" aria-label="Apagar">&times;</button>
             </div>
           </div>`;
@@ -706,6 +1058,26 @@
 
     function renderSettings() {
       document.getElementById('input-budget').value = state.budget;
+
+      // Atualiza estado visual do PIN
+      const pinActive = hasPin();
+      document.getElementById('lock-now-btn').classList.toggle('hidden', !pinActive);
+      const badge = document.getElementById('pin-status-badge');
+      badge.textContent = pinActive ? 'Ativo' : 'Desativado';
+      badge.style.color = pinActive ? 'var(--green)' : 'var(--text-muted)';
+
+      const pinActions = document.getElementById('pin-settings-actions');
+      if (pinActive) {
+        pinActions.innerHTML = `
+          <div class="grid-2">
+            <button type="button" class="btn-secondary" onclick="openLockScreen('setup-1')">Alterar Código</button>
+            <button type="button" class="btn-danger" onclick="openLockScreen('verify-disable')">Desativar</button>
+          </div>`;
+      } else {
+        pinActions.innerHTML = `
+          <button type="button" class="btn-primary full-width" onclick="openLockScreen('setup-1')">Ativar Código de 4 Dígitos</button>`;
+      }
+
       const tplContainer = document.getElementById('fixed-templates-list');
       if (state.fixedTemplates.length === 0) {
         tplContainer.innerHTML = '<p class="empty-msg">Ainda não tens despesas fixas guardadas.</p>';
@@ -723,6 +1095,8 @@
           </div>
         </div>`).join('');
     }
+
+    window.openLockScreen = openLockScreen;
 
     window.deleteTransaction = function(id) {
       state.transactions = state.transactions.filter(t => t.id !== id);
@@ -816,39 +1190,81 @@
       saveState(); renderAll(); showToast(`${state.fixedTemplates.length} despesas fixas lançadas!`);
     });
 
+    // --- MODAL CRIAR / EDITAR ---
     const modal = document.getElementById('modal-transaction');
 
-    function populateCategories() {
+    function populateCategories(selectedCat = null) {
       const select = document.getElementById('tx-category');
       const list = formType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
       select.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (selectedCat && list.includes(selectedCat)) {
+        select.value = selectedCat;
+      }
+    }
+
+    function syncFormButtons() {
+      document.querySelectorAll('[data-type]').forEach(b => {
+        b.classList.toggle('active', b.dataset.type === formType);
+      });
+      document.getElementById('nature-group').classList.toggle('hidden', formType === 'income');
+      document.querySelectorAll('[data-nature]').forEach(b => {
+        b.classList.toggle('active', b.dataset.nature === formNature);
+      });
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      editingTxId = null;
     }
 
     document.getElementById('fab-add').addEventListener('click', () => {
+      editingTxId = null;
+      formType = 'expense';
+      formNature = 'variable';
+      document.getElementById('modal-title').textContent = 'Novo Movimento';
+      document.getElementById('tx-submit-btn').textContent = 'Guardar Movimento';
+      document.getElementById('transaction-form').reset();
       document.getElementById('tx-date').value = getLaunchDateForSelectedMonth();
+      syncFormButtons();
       populateCategories();
       modal.classList.remove('hidden');
       setTimeout(() => document.getElementById('tx-amount').focus(), 100);
     });
 
-    document.getElementById('close-modal').addEventListener('click', () => modal.classList.add('hidden'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    window.openEditModal = function(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+
+      editingTxId = id;
+      formType = tx.type;
+      formNature = tx.nature === 'fixed' ? 'fixed' : 'variable';
+
+      document.getElementById('modal-title').textContent = 'Editar Movimento';
+      document.getElementById('tx-submit-btn').textContent = 'Guardar Alterações';
+      document.getElementById('tx-amount').value = tx.amount;
+      document.getElementById('tx-desc').value = tx.desc;
+      document.getElementById('tx-date').value = tx.date;
+
+      syncFormButtons();
+      populateCategories(tx.category);
+      modal.classList.remove('hidden');
+    };
+
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     document.querySelectorAll('[data-type]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-type]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         formType = btn.dataset.type;
-        document.getElementById('nature-group').classList.toggle('hidden', formType === 'income');
+        syncFormButtons();
         populateCategories();
       });
     });
 
     document.querySelectorAll('[data-nature]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-nature]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         formNature = btn.dataset.nature;
+        syncFormButtons();
       });
     });
 
@@ -860,13 +1276,33 @@
       const date = document.getElementById('tx-date').value;
       if (isNaN(amount) || amount <= 0 || !desc || !date) return;
 
-      state.transactions.push({
-        id: 'tx_' + Date.now(),
-        type: formType,
-        nature: formType === 'expense' ? formNature : 'income',
-        amount, category, desc, date
-      });
-      saveState(); e.target.reset(); modal.classList.add('hidden'); renderAll(); showToast('Movimento guardado!');
+      if (editingTxId) {
+        const idx = state.transactions.findIndex(t => t.id === editingTxId);
+        if (idx !== -1) {
+          state.transactions[idx] = {
+            ...state.transactions[idx],
+            type: formType,
+            nature: formType === 'expense' ? formNature : 'income',
+            amount, category, desc, date
+          };
+        }
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('Movimento atualizado!');
+      } else {
+        state.transactions.push({
+          id: 'tx_' + Date.now(),
+          type: formType,
+          nature: formType === 'expense' ? formNature : 'income',
+          amount, category, desc, date
+        });
+        saveState();
+        e.target.reset();
+        closeModal();
+        renderAll();
+        showToast('Movimento guardado!');
+      }
     });
 
     document.getElementById('export-btn').addEventListener('click', () => {
@@ -894,7 +1330,13 @@
       reader.readAsText(file);
     });
 
+    // Arranque inicial + verificação do PIN
     renderAll();
+    if (hasPin()) {
+      openLockScreen('unlock');
+    } else if (!localStorage.getItem(PIN_PROMPT_SKIPPED_KEY)) {
+      openLockScreen('setup-1');
+    }
   </script>
 </body>
-                                                            </html>
+  </html>
